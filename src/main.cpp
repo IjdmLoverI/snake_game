@@ -95,7 +95,8 @@ int main(int argc, char** argv) {
         if (std::chrono::steady_clock::now() >= next_tick) {
             game.step();
             draw();
-            next_tick += kTick;
+            // Not `next_tick += kTick`: after a paused console that would play many steps at once.
+            next_tick = std::chrono::steady_clock::now() + kTick;
         } else {
             std::this_thread::sleep_for(std::chrono::milliseconds(5));
         }
