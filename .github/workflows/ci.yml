@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (MSVC, warnings are errors)
+        run: cmake -B build -DSNAKE_WERROR=ON
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Check the picture switch
+        run: build/Release/snake.exe --frame
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snake-windows
+          path: build/Release/snake.exe
